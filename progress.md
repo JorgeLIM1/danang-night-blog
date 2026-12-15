@@ -183,3 +183,27 @@
   - img/venues 이미지 HTTP 200
   - 실제 사진 커버가 적용된 게시물 6개 확인(grep)
 - 참고: spa/마사지 업소(돈키호테, 사쿠라, 스파들)는 실제 사진이 저장소에 없어 카테고리 기본 이미지 유지
+
+
+## 2026-12-16: 도메인 통합(www) + 속도 최적화
+- 사용자 요청: 전체 https 전환, www 리디렉션, 도메인 하나로 통합, 속도 테스트 후 최적화
+- 현황 확인:
+  - danang-nightlifes.com은 현재 기존 PHP 사이트(에코걸 등)가 Cloudflare 경유로 서빙 중
+  - GitHub Pages는 CNAME으로 커스텀 도메인 지원 (단, .htaccess 미지원 → 리디렉션은 Cloudflare Bulk Redirect로 처리)
+- 작업 내용:
+  1. CNAME을 www.danang-nightlifes.com으로 변경 (docs/ 및 sites/danang-blog/)
+  2. build_full.py의 BASE/canonical/og:image/BreadCrumb URL을 모두 www로 통일
+  3. docs/.htaccess 추가 (GitHub Pages에는 미적용되지만 로컬/다른 호스팅 대비):
+     - apex→www 301, HTTPS 강제, DEFLATE 압축, 이미지/JS/CSS 캐싱
+  4. 이미지 최적화: 전체 18장 PIL 재인코딩 (최대 1200px, quality 78, progressive)
+     - 1,937KB → 1,491KB (446KB 절감)
+  5. 재빌드 → rsync → push → 배포 확인 (200)
+- 검증:
+  - ghpages 메인 200 (33KB, 0.23s)
+  - 최적화된 hero.jpg 200
+  - docs 내 절대 URL 전부 www로 통일 (grep 확인)
+- 남은 작업 (사용자 측):
+  - Cloudflare 대시보드에서 Bulk Redirect 규칙 추가:
+    danang-nightlifes.com/* → https://www.danang-nightlifes.com/$1 (301)
+  - GitHub Pages Settings에서 Custom domain을 www.danang-nightlifes.com으로 설정
+    (현재 GitHub Pages는 jorgelim1.github.io로 서빙 중이고, 커스텀 도메인은 기존 PHP 사이트가 사용 중)
