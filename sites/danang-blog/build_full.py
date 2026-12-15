@@ -40,6 +40,55 @@ for p in POSTS:
 
 uniq = [seen[k] for k in order]
 
+# Merge duplicate businesses across boards: when two posts describe the same
+# place (normalized title match), keep the richer one and append the other's
+# unique paragraphs so no info is lost.
+# Known business names that appear in multiple posts (same place, different boards)
+# Only specific business names (not category words like 에코걸/가라오케/불건마)
+BUSINESS_NAMES = [
+    "다낭돈키호테", "다낭준코", "다낭업타운", "다낭애플스파", "다낭베안스파",
+    "다낭청룡열차", "다낭뉴라이프", "다낭빨간그네", "다낭떄밀이풀스파", "다낭뉴민",
+    "다낭풍투이", "다낭요정스파", "다낭수사우나", "다낭캣츠스파", "다낭화월루",
+    "다낭사쿠라한인", "다낭에덴가라오케", "다낭더나인", "다낭벤츠",
+]
+
+def _norm_key(title):
+    n = re.sub(r'[\s\(\)\[\]·]', '', title)
+    # Try to match a known business name at the start
+    for biz in BUSINESS_NAMES:
+        if n.startswith(biz):
+            return biz
+    # Fallback: strip trailing keywords
+    n = re.sub(r'(2026년?)?(최신|최신판)?', '', n)
+    n = re.sub(r'(가격|시스템|예약|위치|후기|가이드|총정리|이용방법|초이스|실물|프로필|스파|마사지|가라오케|코스|시설|정보|꿀팁)+.*$', '', n)
+    return n
+
+_by_key = {}
+for p in uniq:
+    k = _norm_key(p["title"])
+    _by_key.setdefault(k, []).append(p)
+
+merged = []
+for k, group in _by_key.items():
+    if len(group) == 1:
+        merged.append(group[0]); continue
+    # keep the longest as primary
+    group.sort(key=lambda x: len(x["text"]), reverse=True)
+    primary = group[0]
+    seen_paras = set()
+    extra = []
+    for other in group[1:]:
+        for para in other["text"].replace("\r\n","\n").split("\n"):
+            para = para.strip()
+            if para and para not in seen_paras and para not in primary["text"]:
+                seen_paras.add(para)
+                extra.append(para)
+    if extra:
+        primary = dict(primary)
+        primary["text"] = primary["text"].rstrip() + "\n\n" + "\n".join(extra)
+    merged.append(primary)
+uniq = merged
+
 def slug(t):
     t = re.sub(r'\s*>\s*다낭.*$','',t)
     t = re.sub(r'\[.*?\]','',t)
@@ -96,6 +145,13 @@ article.post .body p{margin:7px 0;word-break:keep-all}
 .kakao{background:#fee500;color:#191600}
 .tg{background:linear-gradient(135deg,#2aabee,#229ed9);color:#fff}
 
+.menu{background:var(--card);border:1px solid var(--gold);border-radius:12px;padding:14px 16px;margin:12px 0}
+.menu h3{color:var(--gold);font-size:.95rem;margin:0 0 8px}
+.menu table{width:100%;border-collapse:collapse;font-size:.92rem}
+.menu td{padding:6px 4px;border-bottom:1px dashed var(--line);vertical-align:top}
+.menu .ml{color:var(--text);font-weight:700;white-space:nowrap}
+.menu .mp{color:var(--gold);font-weight:800;text-align:right;white-space:nowrap}
+.menu .note td{color:var(--sub);font-size:.85rem;border-bottom:none}
 p.lead{background:linear-gradient(160deg,#241f38,var(--card));border-left:3px solid var(--gold);border-radius:10px;padding:12px 16px;margin:0 0 14px;font-size:.95rem;color:var(--text)}
 .mapbox{margin-top:18px}
 .summary{background:linear-gradient(160deg,#20263e,var(--card));border:1px solid var(--gold);border-radius:14px;padding:18px 20px;margin-top:16px}
@@ -211,26 +267,109 @@ def map_html(addr):
             f'style="width:100%;height:320px;border:0;border-radius:14px" '
             f'referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>')
 
+
+# Heading keywords that are likely section titles when glued mid-text.
+# Only include words that rarely appear at the end of a normal sentence.
+HEAD_WORDS = r"(?:소개|특징|장점|단점|총정리|꿀팁|요약|리스트)"
+
+def normalize_text(text):
+    """Normalise line endings and promote glued mid-sentence headings.
+
+    Two source shapes exist: (a) proper markdown with ##/### headings, and
+    (b) flattened blobs where a heading keyword is glued to the preceding
+    sentence (e.g. '…안내드리겠습니다. 다낭 돈키호테 소개다낭…'). We promote
+    those glued headings into real ## lines and leave everything else intact.
+    """
+    t = text.replace("\r\n", "\n").replace("\r", "\n")
+    has_md = ("\n## " in t) or ("\n### " in t)
+    if not has_md:
+        # Promote glued heading keywords: a heading word preceded by a non-space
+        # char (glued) and followed by more text (not end-of-line).
+        # Only promote when the heading keyword is followed by a known pattern
+        # that looks like a new section title (e.g. "소개다낭", "특징다낭")
+        t = re.sub(r"(?<=\S)([가-힣A-Za-z0-9 ]{1,12}" + HEAD_WORDS + r")(?=[가-힣])",
+                   lambda m: "\n\n## " + m.group(1) + "\n\n", t)
+    # Collapse triple+ blank lines
+    t = re.sub(r"\n{3,}", "\n\n", t)
+    return t
+
 def body_to_html(text):
-    lines=text.split("\n"); out=[]; buf=[]
+    text = normalize_text(text)
+    # split on both \n and \r\n (source has mixed line endings)
+    t = text.replace("\r\n", "\n").replace("\r", "\n")
+    lines = t.split("\n")
+    out = []
+    buf = []
     def flush():
         if buf:
-            s=" ".join(x.strip() for x in buf).strip()
-            if s: out.append(f"<p>{H.escape(s)}</p>")
+            s = " ".join(x.strip() for x in buf).strip()
+            if s:
+                out.append(f"<p>{H.escape(s)}</p>")
             buf.clear()
+    def is_menu(ln):
+        # detect menu/pricing lines like "A. 숏타임 250만동" or "누루추가"
+        return re.match(r'^[A-Z][\.\)]\s*\S', ln) or re.search(r'[\d,]+만동|\d+\s*만\s*원|코스\s*설명|가격표|메뉴', ln)
+    menu_buf = []
     for ln in lines:
-        if ln.startswith("### "): flush(); out.append(f"<h3>{H.escape(ln[4:].strip())}</h3>")
-        elif ln.startswith("## "): flush(); out.append(f"<h2>{H.escape(ln[3:].strip())}</h2>")
-        elif ln.strip(): buf.append(ln)
-        else: flush()
+        ln2 = ln.strip()
+        if ln2.startswith("### "):
+            flush()
+            if menu_buf:
+                out.append(render_menu(menu_buf)); menu_buf = []
+            out.append(f"<h3>{H.escape(ln2[4:].strip())}</h3>")
+        elif ln2.startswith("## "):
+            flush()
+            if menu_buf:
+                out.append(render_menu(menu_buf)); menu_buf = []
+            out.append(f"<h2>{H.escape(ln2[3:].strip())}</h2>")
+        elif not ln2:
+            flush()
+        else:
+            if is_menu(ln2):
+                menu_buf.append(ln2)
+            else:
+                buf.append(ln2)
     flush()
+    if menu_buf:
+        out.append(render_menu(menu_buf))
     return "\n".join(out)
+
+def render_menu(lines):
+    # try to parse "label price" pairs
+    rows = []
+    for ln in lines:
+        ln = re.sub(r'^[\s\-·]+', '', ln)
+        # split label and price
+        m = re.match(r'^(.+?)\s*[\(（]?\s*([\d,]+만동|[\d,]+\s*원)\s*\)?\s*(.*)$', ln)
+        if m:
+            label = m.group(1).strip(' ·-')
+            price = m.group(2).replace(' ', '')
+            note = m.group(3).strip()
+            rows.append((label, price, note))
+        else:
+            rows.append((ln, '', ''))
+    html = '<div class="menu"><h3>📋 코스 · 가격</h3><table>'
+    for label, price, note in rows:
+        html += f'<tr><td class="ml">{H.escape(label)}</td>'
+        if price:
+            html += f'<td class="mp">{H.escape(price)}</td>'
+        else:
+            html += '<td class="mp"></td>'
+        html += '</tr>'
+        if note:
+            html += f'<tr class="note"><td colspan="2">{H.escape(note)}</td></tr>'
+    html += '</table></div>'
+    return html
 
 for p in POSTS:
     p["slug"] = slug(p["title"])
     p["body"] = body_to_html(p["text"])
 
 def build():
+    # Recompute derived fields (slug/body) for all uniq posts
+    for p in uniq:
+        p["slug"] = slug(p["title"])
+        p["body"] = body_to_html(p["text"])
     if os.path.exists(DIST): shutil.rmtree(DIST)
     shutil.copytree(os.path.join(ROOT,"img"), os.path.join(DIST,"img"))
     os.makedirs(os.path.join(DIST,"cat"), exist_ok=True)
@@ -409,20 +548,99 @@ def map_html(addr):
             f'style="width:100%;height:320px;border:0;border-radius:14px" '
             f'referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>')
 
+
+# Heading keywords that are likely section titles when glued mid-text.
+# Only include words that rarely appear at the end of a normal sentence.
+HEAD_WORDS = r"(?:소개|특징|장점|단점|총정리|꿀팁|요약|리스트)"
+
+def normalize_text(text):
+    """Normalise line endings and promote glued mid-sentence headings.
+
+    Two source shapes exist: (a) proper markdown with ##/### headings, and
+    (b) flattened blobs where a heading keyword is glued to the preceding
+    sentence (e.g. '…안내드리겠습니다. 다낭 돈키호테 소개다낭…'). We promote
+    those glued headings into real ## lines and leave everything else intact.
+    """
+    t = text.replace("\r\n", "\n").replace("\r", "\n")
+    has_md = ("\n## " in t) or ("\n### " in t)
+    if not has_md:
+        # Promote glued heading keywords: a heading word preceded by a non-space
+        # char (glued) and followed by more text (not end-of-line).
+        # Only promote when the heading keyword is followed by a known pattern
+        # that looks like a new section title (e.g. "소개다낭", "특징다낭")
+        t = re.sub(r"(?<=\S)([가-힣A-Za-z0-9 ]{1,12}" + HEAD_WORDS + r")(?=[가-힣])",
+                   lambda m: "\n\n## " + m.group(1) + "\n\n", t)
+    # Collapse triple+ blank lines
+    t = re.sub(r"\n{3,}", "\n\n", t)
+    return t
+
 def body_to_html(text):
-    lines=text.split("\n"); out=[]; buf=[]
+    text = normalize_text(text)
+    # split on both \n and \r\n (source has mixed line endings)
+    t = text.replace("\r\n", "\n").replace("\r", "\n")
+    lines = t.split("\n")
+    out = []
+    buf = []
     def flush():
         if buf:
-            s=" ".join(x.strip() for x in buf).strip()
-            if s: out.append(f"<p>{H.escape(s)}</p>")
+            s = " ".join(x.strip() for x in buf).strip()
+            if s:
+                out.append(f"<p>{H.escape(s)}</p>")
             buf.clear()
+    def is_menu(ln):
+        # detect menu/pricing lines like "A. 숏타임 250만동" or "누루추가"
+        return re.match(r'^[A-Z][\.\)]\s*\S', ln) or re.search(r'[\d,]+만동|\d+\s*만\s*원|코스\s*설명|가격표|메뉴', ln)
+    menu_buf = []
     for ln in lines:
-        if ln.startswith("### "): flush(); out.append(f"<h3>{H.escape(ln[4:].strip())}</h3>")
-        elif ln.startswith("## "): flush(); out.append(f"<h2>{H.escape(ln[3:].strip())}</h2>")
-        elif ln.strip(): buf.append(ln)
-        else: flush()
+        ln2 = ln.strip()
+        if ln2.startswith("### "):
+            flush()
+            if menu_buf:
+                out.append(render_menu(menu_buf)); menu_buf = []
+            out.append(f"<h3>{H.escape(ln2[4:].strip())}</h3>")
+        elif ln2.startswith("## "):
+            flush()
+            if menu_buf:
+                out.append(render_menu(menu_buf)); menu_buf = []
+            out.append(f"<h2>{H.escape(ln2[3:].strip())}</h2>")
+        elif not ln2:
+            flush()
+        else:
+            if is_menu(ln2):
+                menu_buf.append(ln2)
+            else:
+                buf.append(ln2)
     flush()
+    if menu_buf:
+        out.append(render_menu(menu_buf))
     return "\n".join(out)
+
+def render_menu(lines):
+    # try to parse "label price" pairs
+    rows = []
+    for ln in lines:
+        ln = re.sub(r'^[\s\-·]+', '', ln)
+        # split label and price
+        m = re.match(r'^(.+?)\s*[\(（]?\s*([\d,]+만동|[\d,]+\s*원)\s*\)?\s*(.*)$', ln)
+        if m:
+            label = m.group(1).strip(' ·-')
+            price = m.group(2).replace(' ', '')
+            note = m.group(3).strip()
+            rows.append((label, price, note))
+        else:
+            rows.append((ln, '', ''))
+    html = '<div class="menu"><h3>📋 코스 · 가격</h3><table>'
+    for label, price, note in rows:
+        html += f'<tr><td class="ml">{H.escape(label)}</td>'
+        if price:
+            html += f'<td class="mp">{H.escape(price)}</td>'
+        else:
+            html += '<td class="mp"></td>'
+        html += '</tr>'
+        if note:
+            html += f'<tr class="note"><td colspan="2">{H.escape(note)}</td></tr>'
+    html += '</table></div>'
+    return html
 
 
 if __name__=="__main__":
