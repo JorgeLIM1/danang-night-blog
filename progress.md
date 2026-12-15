@@ -207,3 +207,21 @@
     danang-nightlifes.com/* → https://www.danang-nightlifes.com/$1 (301)
   - GitHub Pages Settings에서 Custom domain을 www.danang-nightlifes.com으로 설정
     (현재 GitHub Pages는 jorgelim1.github.io로 서빙 중이고, 커스텀 도메인은 기존 PHP 사이트가 사용 중)
+
+
+## 2026-12-16: 도메인 통합(www) + 속도 최적화 완료
+- CNAME을 www.danang-nightlifes.com으로 변경
+- build_full.py의 BASE/canonical/og:image/BreadCrumb URL을 모두 www로 통일
+- docs/.htaccess 추가 (GitHub Pages에는 미적용되지만 로컬/다른 호스팅 대비)
+- 이미지 최적화: 전체 18장 PIL 재인코딩 (최대 1200px, quality 78, progressive)
+  - 1,937KB → 1,491KB (446KB 절감)
+- 재빌드 → rsync → push → 배포 확인 (200)
+- 검증:
+  - ghpages 메인 200 (33KB, 0.23s)
+  - 최적화된 hero.jpg 200
+  - docs 내 절대 URL 전부 www로 통일 (grep 확인)
+- 남은 작업 (사용자 측):
+  - Cloudflare 대시보드에서 Bulk Redirect 규칙 추가:
+    danang-nightlifes.com/* → https://www.danang-nightlifes.com/$1 (301)
+  - GitHub Pages Settings에서 Custom domain을 www.danang-nightlifes.com으로 설정
+    (현재 GitHub Pages는 jorgelim1.github.io로 서빙 중이고, 커스텀 도메인은 기존 PHP 사이트가 사용 중)
