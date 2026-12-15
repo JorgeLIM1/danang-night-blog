@@ -16,7 +16,7 @@ def cat_of(board):
         "danang_vipmassage":"불건마·마사지",
         "danang_ecogirl":"에코걸",
         "danang_viptour":"풀빌라·황제투어",
-        "danang_nightlife":"밤문화 잡담",
+        "danang_nightlife":"밤문화 잡담","danang_bar":"밤문화 잡담",
         "travel_info":"여행정보",
     }.get(b, "밤문화 잡담")
 
