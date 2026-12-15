@@ -1,0 +1,25 @@
+# 다나우 나이트웜스 리디렉션 & 최적화
+RewriteEngine On
+
+# www 통합 리디렉션 (apex -> www)
+RewriteCond %{HTTP_HOST} ^danang-nightlifes\.com$ [NC]
+RewriteRule ^(.*)$ https://www.danang-nightlifes.com/$1 [R=301,L]
+
+# HTTPS 강제
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://www.danang-nightlifes.com/$1 [R=301,L]
+
+# 압축
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+
+# 캐싱
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType image/jpeg "access plus 1 year"
+ExpiresByType image/png "access plus 1 year"
+ExpiresByType image/webp "access plus 1 year"
+ExpiresByType text/css "access plus 1 month"
+ExpiresByType application/javascript "access plus 1 month"
+</IfModule>

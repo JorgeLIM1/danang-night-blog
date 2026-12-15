@@ -451,7 +451,7 @@ def build():
     for p in uniq:
         cover = pick_cover(p)
         body = p["body"]
-        base = f"https://danang-nightlifes.com/{p['slug']}/"
+        base = f"https://www.danang-nightlifes.com/{p['slug']}/"
         firstp = re.sub(r"<[^>]+>", "", p["body"])[:150].strip()
         desc_raw = p.get('desc') or firstp[:140]
         desc = H.escape(desc_raw)
@@ -472,7 +472,7 @@ def build():
             "@type": "BreadcrumbList",
             "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": BRAND, "item": "https://danang-nightlifes.com/"},
-                {"@type": "ListItem", "position": 2, "name": cat_of(p["board"]), "item": f"https://danang-nightlifes.com/cat/{slug(cat_of(p['board']))}/"},
+                {"@type": "ListItem", "position": 2, "name": cat_of(p["board"]), "item": f"https://www.danang-nightlifes.com/cat/{slug(cat_of(p['board']))}/"},
                 {"@type": "ListItem", "position": 3, "name": p["title"]},
             ],
         }]
@@ -517,7 +517,7 @@ def build():
         open(os.path.join(DIST,p["slug"],"index.html"),"w",encoding="utf-8").write(shell(p["title"], desc, inner, root="../", url=base, schema=schema, keywords=keywords))
 
     # sitemap.xml
-    BASE = "https://danang-nightlifes.com"
+    BASE = "https://www.danang-nightlifes.com"
     urls = [f"{BASE}/"]
     for c in CATS:
         if bycat.get(c): urls.append(f"{BASE}/cat/{slug(c)}/")
