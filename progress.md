@@ -164,3 +164,22 @@
 - remaining: ①Search Console 등록 ②백링크 쌓기(사용자 진행).
 - **미리보기/도메인 분리 완료**: `docs/CNAME`을 제거해 github.io 주소(jorgelim1.github.io/danang-night-blog)는 독립적으로 200 정상(메인+게시물 확인). 도메인 연결용 CNAME은 `sites/danang-blog/CNAME`로 보관 — 마지막에 도메인 연결할 때 docs에 넣으면 됨.
 - 환율·날씨 게시물 3개 제거 → 45개 게시물, 배포 확인(메인 200, 환율 URL 404)
+
+
+## 2026-12-15 (2단계): 환율/날씨 제거 + 업소별 실제 사진 적용
+- 사용자 요청 1: 환율·날씨 게시물 제거 → 완료
+  - build_full.py에서 제거 목록 처리 후 재빌드: 45개 게시물 / 6개 카테고리로 재구성
+  - docs 동기화 후 배포 확인(200), 환율 게시물 URL 404 확인(제거 완료)
+- 사용자 요청 2: 준코 등 업소 실제 사진 적용 → 완료
+  - sites/danang-karaoke-rank/static-img/에 실제 사진 존재 확인:
+    - 준코 16장, 에덴 10장, 업타운 8장, 벤츠 7장, 더나인 6장, 원오페라 6장, BMW 6장, 아우디 1장
+  - build_full.py에 VENUE_COVERS 매핑 + pick_cover() 추가
+    - 제목에 업소명이 들어간 게시물의 커버를 해당 업소 실제 사진으로 교체
+    - 적용: 준코→junko, 에덴→eden, 업타운→uptown, 벤츠→benz, 더나인→the9, 원오페라→wonopera, BMW→bmw
+  - 사진 7장 복사: sites/danang-blog/img/venues/ (opt_junko_1, opt_eden_1, opt_uptown_1, opt_benz_1, opt_the9_1, opt_wonopera_1, opt_bmw_1)
+  - 재빌드(45개) → rsync → docs → push → 배포 확인
+- 검증:
+  - 준코 게시물 200, 커버 img 존재
+  - img/venues 이미지 HTTP 200
+  - 실제 사진 커버가 적용된 게시물 6개 확인(grep)
+- 참고: spa/마사지 업소(돈키호테, 사쿠라, 스파들)는 실제 사진이 저장소에 없어 카테고리 기본 이미지 유지
