@@ -156,3 +156,8 @@
 - **도메인 연결**: danang-nightlifes.com DNS에서 GitHub Pages 대상 지정 (CNAME: docs/CNAME에 준비됨)
 - 연결 후 Google Search Console에 도메인 등록 + sitemap 제출
 - 백링크는 사용자가 쌓는 것으로 안내 받음
+
+## 최종 점검 (2026-12-15, 커스텀 도메인 완성)
+- 라이브 사이트(GitHub Pages)에서 메인 + 돈키호테 게시물 브라우저 직접 확인: 제목 SEO 형식 정상, 이미지 0개 깨짐, 본문 2,135자 정상 렌더.
+- `docs/CNAME`(danang-nightlifes.com) 누락 발견 → 추가 후 푸시 (커밋: chore: add CNAME). 이제 도메인 연결 시 GitHub Pages가 커스텀 도메인을 유지함.
+- remaining: ①用户在 GitHub repo Settings → Pages → Custom domain에 danang-nightlifes.com 입력 ②도메인 DNS에서 GitHub Pages 대상 지정 ③Search Console 등록 + 백링크는 사용자가 진행.
