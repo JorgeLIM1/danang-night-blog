@@ -94,6 +94,16 @@ article.post .body p{margin:7px 0;word-break:keep-all}
 .reserve a{text-decoration:none;font-weight:800;padding:11px 30px;border-radius:12px;font-size:.95rem}
 .kakao{background:#fee500;color:#191600}
 .tg{background:linear-gradient(135deg,#2aabee,#229ed9);color:#fff}
+
+.summary{background:linear-gradient(160deg,#20263e,var(--card));border:1px solid var(--gold);border-radius:14px;padding:18px 20px;margin-top:16px}
+.summary h2{color:var(--gold);font-size:.98rem;margin:0 0 10px}
+.summary dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.9rem}
+.summary dt{color:var(--sub);font-weight:700;white-space:nowrap}
+.summary dd{margin:0;word-break:keep-all}
+.faqbox{margin-top:16px}
+.faqbox details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:8px}
+.faqbox summary{cursor:pointer;font-weight:700;font-size:.92rem;color:var(--gold)}
+.faqbox p{margin:8px 0 0;font-size:.92rem}
 footer{color:var(--sub);text-align:center;padding:34px 20px;font-size:.78rem;border-top:1px solid var(--line);margin-top:34px}
 @media(max-width:600px){body{font-size:15px}.card h2{font-size:.98rem}}
 """
@@ -129,6 +139,42 @@ def shell(title, desc, inner, active="", root="./", url="", schema=""):
 <div class="reserve"><a class="kakao" href="#">카카오톡 상담</a><a class="tg" href="#">텔레그램 상담</a></div>
 </body></html>"""
 
+
+
+def extract_facts(text):
+    """본문에서 가격/주소/시간 등 핵심 정보를 추출해 요약 카드를 만든다"""
+    t = re.sub(r"<[^>]+>", "\n", text)
+    t = H.unescape(t)
+    lines = [l.strip() for l in t.split("\n") if l.strip()]
+    keys = []
+    for l in lines:
+        if re.search(r"(주소|위치|Address)", l) and len(l) < 120:
+            keys.append(("주소", re.sub(r"^[-\s]*주소\s*[:：]?\s*", "", l)))
+        elif re.search(r"(영업시간|오픈|운영시간|营业)", l) and len(l) < 100:
+            keys.append(("영업시간", re.sub(r"^[-\s]*[영업오픈운영시간]+\s*[:：]?\s*", "", l)))
+        elif re.search(r"(가격|금액|요금|세트|코스|불|dollar|USD|\$)", l) and re.search(r"\d", l) and len(l) < 120:
+            keys.append(("가격", l))
+    # dedupe & trim
+    seen = set(); out = []
+    for k, v in keys:
+        v = re.sub(r"\s+", " ", v).strip(" -·:")
+        if v and (k, v) not in seen and len(out) < 4:
+            seen.add((k, v)); out.append((k, v))
+    return out
+
+def make_faq(title, text):
+    """업소 글에서 Q&A를 자동 생성 (FAQPage 구조화용)"""
+    plain = re.sub(r"<[^>]+>", "\n", text)
+    plain = H.unescape(plain)
+    qs = []
+    for kw, q in [("예약", f"{title}는 어떻게 예약하나요?"), ("가격", f"{title} 가격은 어느 정도 인가요?"), ("위치", f"{title} 위치는 어디인가요?")]:
+        m = None
+        for l in plain.split("\n"):
+            l = l.strip()
+            if kw in l and len(l) > 20 and len(l) < 200 and not l.startswith(("#", "##")):
+                m = l; break
+        if m: qs.append((q, re.sub(r"\s+", " ", m)))
+    return qs
 
 def body_to_html(text):
     lines=text.split("\n"); out=[]; buf=[]
@@ -185,18 +231,42 @@ def build():
         base = f"https://jorgelim1.github.io/danang-night-blog/{p['slug']}/"
         firstp = re.sub(r"<[^>]+>", "", p["body"])[:150].strip()
         desc = H.escape(firstp[:140])
-        schema = (
-            '<script type="application/ld+json">' + json.dumps({
+        alt_txt = f"{p['title']} — {cat_of(p['board'])}"
+        ld_graph = [{
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": p["title"],
+            "description": firstp[:150],
+            "inLanguage": "ko",
+            "datePublished": "2026-12-15",
+            "author": {"@type": "Organization", "name": BRAND},
+            "image": f"https://jorgelim1.github.io/danang-night-blog/img/{cover}",
+        }, {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": BRAND, "item": "https://jorgelim1.github.io/danang-night-blog/"},
+                {"@type": "ListItem", "position": 2, "name": cat_of(p["board"]), "item": f"https://jorgelim1.github.io/danang-night-blog/cat/{slug(cat_of(p['board']))}/"},
+                {"@type": "ListItem", "position": 3, "name": p["title"]},
+            ],
+        }]
+        faqs = make_faq(p["title"], p["body"])
+        if faqs:
+            ld_graph.append({
                 "@context": "https://schema.org",
-                "@type": "Article",
-                "headline": p["title"],
-                "description": firstp[:150],
-                "inLanguage": "ko",
-                "datePublished": "2026-12-15",
-                "author": {"@type": "Organization", "name": BRAND},
-                "image": f"https://jorgelim1.github.io/danang-night-blog/img/{cover}",
-            }, ensure_ascii=False) + '</script>'
-        )
+                "@type": "FAQPage",
+                "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs],
+            })
+        schema = '<script type="application/ld+json">' + json.dumps(ld_graph, ensure_ascii=False) + '</script>'
+        facts = extract_facts(p["body"])
+        summary_html = ""
+        if facts:
+            summary_html = '<div class="summary"><h2>⚡ 핵심 요약</h2><dl>' + "".join(
+                f"<dt>{k}</dt><dd>{H.escape(v)}</dd>" for k, v in facts) + "</dl></div>"
+        faq_html = ""
+        if faqs:
+            faq_html = '<div class="faqbox">' + "".join(
+                f"<details><summary>{H.escape(q)}</summary><p>{H.escape(a)}</p></details>" for q, a in faqs) + "</div>"
         # related: same category
         rel=""
         same=[q for q in uniq if cat_of(q["board"])==cat_of(p["board"]) and q is not p][:4]
@@ -208,8 +278,10 @@ def build():
         inner=f"""<nav class="crumb"><a href="./">← 목록</a> · <span style="color:var(--gold)">{cat_of(p['board'])}</span></nav>
 <article class="post"><div class="wrap">
 <div class="hd"><h1>{H.escape(p['title'])}</h1><div class="meta">{cat_of(p['board'])} · 약 {len(p['text'])//100}분 분량</div></div>
-<img class="cover" src="img/{cover}" alt="">
+<img class="cover" src="img/{cover}" alt="{alt_txt}">
+{summary_html}
 <div class="body">{body}</div>
+{faq_html}
 {rel}
 </div></article>"""
         os.makedirs(os.path.join(DIST,p["slug"]), exist_ok=True)
@@ -228,6 +300,42 @@ def build():
     open(os.path.join(DIST,"sitemap.xml"),"w",encoding="utf-8").write(sm)
     open(os.path.join(DIST,"robots.txt"),"w").write("User-agent: *\nAllow:\nSitemap: " + BASE + "/sitemap.xml\n")
     print("built", len(uniq), "unique posts across", len([c for c in CATS if bycat.get(c)]), "categories + sitemap/robots")
+
+
+def extract_facts(text):
+    """본문에서 가격/주소/시간 등 핵심 정보를 추출해 요약 카드를 만든다"""
+    t = re.sub(r"<[^>]+>", "\n", text)
+    t = H.unescape(t)
+    lines = [l.strip() for l in t.split("\n") if l.strip()]
+    keys = []
+    for l in lines:
+        if re.search(r"(주소|위치|Address)", l) and len(l) < 120:
+            keys.append(("주소", re.sub(r"^[-\s]*주소\s*[:：]?\s*", "", l)))
+        elif re.search(r"(영업시간|오픈|운영시간|营业)", l) and len(l) < 100:
+            keys.append(("영업시간", re.sub(r"^[-\s]*[영업오픈운영시간]+\s*[:：]?\s*", "", l)))
+        elif re.search(r"(가격|금액|요금|세트|코스|불|dollar|USD|\$)", l) and re.search(r"\d", l) and len(l) < 120:
+            keys.append(("가격", l))
+    # dedupe & trim
+    seen = set(); out = []
+    for k, v in keys:
+        v = re.sub(r"\s+", " ", v).strip(" -·:")
+        if v and (k, v) not in seen and len(out) < 4:
+            seen.add((k, v)); out.append((k, v))
+    return out
+
+def make_faq(title, text):
+    """업소 글에서 Q&A를 자동 생성 (FAQPage 구조화용)"""
+    plain = re.sub(r"<[^>]+>", "\n", text)
+    plain = H.unescape(plain)
+    qs = []
+    for kw, q in [("예약", f"{title}는 어떻게 예약하나요?"), ("가격", f"{title} 가격은 어느 정도 인가요?"), ("위치", f"{title} 위치는 어디인가요?")]:
+        m = None
+        for l in plain.split("\n"):
+            l = l.strip()
+            if kw in l and len(l) > 20 and len(l) < 200 and not l.startswith(("#", "##")):
+                m = l; break
+        if m: qs.append((q, re.sub(r"\s+", " ", m)))
+    return qs
 
 def body_to_html(text):
     lines=text.split("\n"); out=[]; buf=[]
