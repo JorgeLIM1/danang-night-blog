@@ -162,3 +162,4 @@
 - `docs/CNAME`(danang-nightlifes.com) 누락 발견 → 추가 후 푸시 (커밋: chore: add CNAME). 이제 도메인 연결 시 GitHub Pages가 커스텀 도메인을 유지함.
 - **도메인 실제 연결 확인**: `https://danang-nightlifes.com/` 가 200 응답, 브라우저에서 메인 정상 렌더(본문 49,072자, 이미지 23개 전부 정상, 0개 깨짐). 기존에 DNS/커스텀 도메인이 이미 설정되어 had been 연결되어 있었음.
 - remaining: ①Search Console 등록 ②백링크 쌓기(사용자 진행).
+- **미리보기/도메인 분리 완료**: `docs/CNAME`을 제거해 github.io 주소(jorgelim1.github.io/danang-night-blog)는 독립적으로 200 정상(메인+게시물 확인). 도메인 연결용 CNAME은 `sites/danang-blog/CNAME`로 보관 — 마지막에 도메인 연결할 때 docs에 넣으면 됨.
