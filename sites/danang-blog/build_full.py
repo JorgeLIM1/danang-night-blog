@@ -100,15 +100,28 @@ footer{color:var(--sub);text-align:center;padding:34px 20px;font-size:.78rem;bor
 
 COVERS = {"가라오케":"karaoke.jpg","불건마·마사지":"massage.jpg","에코걸":"ecogirl.jpg","풀빌라·황제투어":"villa.jpg","밤문화 잡담":"bar.jpg","여행정보":"hero.jpg"}
 
-def shell(title, desc, inner, active="", root="./"):
+def shell(title, desc, inner, active="", root="./", url="", schema=""):
     nav = ""
     for c in CATS:
         cls = "on" if c==active else ""
         nav += f'<a class="{cls}" href="{root}cat/{slug(c)}/">{c}</a>'
+    head_meta = ""
+    if url:
+        head_meta = (
+            f'<link rel="canonical" href="{url}">'
+            f'<meta property="og:type" content="article">'
+            f'<meta property="og:title" content="{H.escape(title)}">'
+            f'<meta property="og:description" content="{H.escape(desc)}">'
+            f'<meta property="og:url" content="{url}">'
+            f'<meta property="og:image" content="{url}img/hero.jpg">'
+            f'<meta name="twitter:card" content="summary_large_image">'
+        )
     return f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{H.escape(title)}</title>
 <meta name="description" content="{H.escape(desc)}">
+{head_meta}
+{schema}
 <style>{CSS}</style></head><body>
 <div class="topbar"><a class="brand" href="{root}">{BRAND}</a><nav class="nav">{nav}</nav></div>
 {inner}
@@ -169,6 +182,21 @@ def build():
     for p in uniq:
         cover = COVERS.get(cat_of(p["board"]),"hero.jpg")
         body = p["body"]
+        base = f"https://jorgelim1.github.io/danang-night-blog/{p['slug']}/"
+        firstp = re.sub(r"<[^>]+>", "", p["body"])[:150].strip()
+        desc = H.escape(firstp[:140])
+        schema = (
+            '<script type="application/ld+json">' + json.dumps({
+                "@context": "https://schema.org",
+                "@type": "Article",
+                "headline": p["title"],
+                "description": firstp[:150],
+                "inLanguage": "ko",
+                "datePublished": "2026-12-15",
+                "author": {"@type": "Organization", "name": BRAND},
+                "image": f"https://jorgelim1.github.io/danang-night-blog/img/{cover}",
+            }, ensure_ascii=False) + '</script>'
+        )
         # related: same category
         rel=""
         same=[q for q in uniq if cat_of(q["board"])==cat_of(p["board"]) and q is not p][:4]
@@ -185,9 +213,21 @@ def build():
 {rel}
 </div></article>"""
         os.makedirs(os.path.join(DIST,p["slug"]), exist_ok=True)
-        open(os.path.join(DIST,p["slug"],"index.html"),"w",encoding="utf-8").write(shell(p["title"], p["title"], inner, root="../"))
+        open(os.path.join(DIST,p["slug"],"index.html"),"w",encoding="utf-8").write(shell(p["title"], desc, inner, root="../", url=base, schema=schema))
 
-    print("built", len(uniq), "unique posts across", len([c for c in CATS if bycat.get(c)]), "categories")
+    # sitemap.xml
+    BASE = "https://jorgelim1.github.io/danang-night-blog"
+    urls = [f"{BASE}/"]
+    for c in CATS:
+        if bycat.get(c): urls.append(f"{BASE}/cat/{slug(c)}/")
+    for p in uniq: urls.append(f"{BASE}/{p['slug']}/")
+    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    for u in urls:
+        sm += f"<url><loc>{u}</loc><changefreq>weekly</changefreq><priority>{'1.0' if u==BASE+'/' else '0.7'}</priority></url>\n"
+    sm += "</urlset>"
+    open(os.path.join(DIST,"sitemap.xml"),"w",encoding="utf-8").write(sm)
+    open(os.path.join(DIST,"robots.txt"),"w").write("User-agent: *\nAllow:\nSitemap: " + BASE + "/sitemap.xml\n")
+    print("built", len(uniq), "unique posts across", len([c for c in CATS if bycat.get(c)]), "categories + sitemap/robots")
 
 def body_to_html(text):
     lines=text.split("\n"); out=[]; buf=[]

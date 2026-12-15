@@ -1,0 +1,3 @@
+User-agent: *
+Allow:
+Sitemap: https://jorgelim1.github.io/danang-night-blog/sitemap.xml
