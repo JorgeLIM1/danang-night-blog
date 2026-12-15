@@ -433,8 +433,23 @@ def build():
         open(os.path.join(DIST,"cat",slug(c),"index.html"),"w",encoding="utf-8").write(shell(f"{c} | {BRAND}", f"다낭 {c} 총정리", hero, active=c, root="../../"))
 
     # post pages
+    VENUE_COVERS = [
+        ("준코", "venues/opt_junko_1.jpg"),
+        ("에덴", "venues/opt_eden_1.jpg"),
+        ("업타운", "venues/opt_uptown_1.jpg"),
+        ("벤츠", "venues/opt_benz_1.jpg"),
+        ("더나인", "venues/opt_the9_1.jpg"),
+        ("원오페라", "venues/opt_wonopera_1.jpg"),
+        ("BMW", "venues/opt_bmw_1.jpg"),
+    ]
+    def pick_cover(p):
+        t = p["title"]
+        for key, img in VENUE_COVERS:
+            if key in t:
+                return img
+        return COVERS.get(cat_of(p["board"]), "hero.jpg")
     for p in uniq:
-        cover = COVERS.get(cat_of(p["board"]),"hero.jpg")
+        cover = pick_cover(p)
         body = p["body"]
         base = f"https://danang-nightlifes.com/{p['slug']}/"
         firstp = re.sub(r"<[^>]+>", "", p["body"])[:150].strip()
