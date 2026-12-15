@@ -95,6 +95,8 @@ article.post .body p{margin:7px 0;word-break:keep-all}
 .kakao{background:#fee500;color:#191600}
 .tg{background:linear-gradient(135deg,#2aabee,#229ed9);color:#fff}
 
+p.lead{background:linear-gradient(160deg,#241f38,var(--card));border-left:3px solid var(--gold);border-radius:10px;padding:12px 16px;margin:0 0 14px;font-size:.95rem;color:var(--text)}
+.mapbox{margin-top:18px}
 .summary{background:linear-gradient(160deg,#20263e,var(--card));border:1px solid var(--gold);border-radius:14px;padding:18px 20px;margin-top:16px}
 .summary h2{color:var(--gold);font-size:.98rem;margin:0 0 10px}
 .summary dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.9rem}
@@ -176,6 +178,38 @@ def make_faq(title, text):
         if m: qs.append((q, re.sub(r"\s+", " ", m)))
     return qs
 
+
+LEADS = [
+    "다낭 밤문화를 제대로 즐기려면 사전 정보가 전부예요. 이 글에서 {t}의 시설·가격·동선을 한 번에 정리해 드릴게요.",
+    "처음 가는 곳이라 긴장되죠? {t}을(를) 방문 전에 알아두면 좋은 포인트만 콕 집어 정리했습니다.",
+    "업소選び는 결국 정보력 싸움이에요. {t}의 핵심 정보만 압축해서伝授합니다.",
+    "방문 동선부터 예산 세우기까지, {t} 이용에 필요한 걸 순서대로 정리했으니 참고하세요.",
+]
+
+def make_lead(title, cat):
+    import hashlib
+    h = int(hashlib.md5(title.encode()).hexdigest(), 16)
+    lead = LEADS[h % len(LEADS)]
+    return lead.format(t=H.escape(title))
+
+ADDR_RE = re.compile(r"([-]?\s*주소\s*[:：]?\s*)([^\r\n]{10,90})")
+
+def find_address(text):
+    m = ADDR_RE.search(text)
+    if m:
+        a = re.sub(r"\s+", " ", m.group(2)).strip()
+        a = re.sub(r"(구글맵|지도).*", "", a).strip()
+        return a
+    return None
+
+def map_html(addr):
+    from urllib.parse import quote_plus
+    q = quote_plus(addr)
+    return (f'<div class="mapbox"><iframe loading="lazy" '
+            f'src="https://maps.google.com/maps?q={q}&output=embed" '
+            f'style="width:100%;height:320px;border:0;border-radius:14px" '
+            f'referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>')
+
 def body_to_html(text):
     lines=text.split("\n"); out=[]; buf=[]
     def flush():
@@ -220,7 +254,7 @@ def build():
             cards += f"""<a class="card" href="../{p['slug']}/"><h2>{H.escape(p['title'])}</h2><div class="m"><span>{len(p['text'])//100}분 분량</span></div></a>"""
         cover = COVERS.get(c,"hero.jpg")
         hero = f"""<div class="hero"><span class="badge">{c}</span><h1>{c} 글 모음</h1><p>총 {len(lst)}개의 글을 확인하세요.</p></div>
-<div class="wrap"><img class="cover" style="max-height:220px;border-radius:14px" src="img/{cover}" alt="{c}"><div class="posts">{cards}</div></div>"""
+<div class="wrap"><img class="cover" style="max-height:220px;border-radius:14px" src="../../img/{cover}" alt="{c}"><div class="posts">{cards}</div></div>"""
         os.makedirs(os.path.join(DIST,"cat",slug(c)), exist_ok=True)
         open(os.path.join(DIST,"cat",slug(c),"index.html"),"w",encoding="utf-8").write(shell(f"{c} | {BRAND}", f"다낭 {c} 총정리", hero, active=c, root="../../"))
 
@@ -275,12 +309,15 @@ def build():
             for q in same:
                 rel+=f'<a class="card" href="{q["slug"]}/" style="display:block;margin-top:8px"><h2>{H.escape(q["title"])}</h2></a>'
             rel+='</div>'
+        addr = find_address(p["body"])
+        maph = map_html(addr) if addr else ""
+        leadp = f'<p class="lead">{make_lead(p["title"], cat_of(p["board"]))}</p>'
         inner=f"""<nav class="crumb"><a href="./">← 목록</a> · <span style="color:var(--gold)">{cat_of(p['board'])}</span></nav>
 <article class="post"><div class="wrap">
 <div class="hd"><h1>{H.escape(p['title'])}</h1><div class="meta">{cat_of(p['board'])} · 약 {len(p['text'])//100}분 분량</div></div>
-<img class="cover" src="img/{cover}" alt="{alt_txt}">
+<img class="cover" src="../img/{cover}" alt="{alt_txt}">
 {summary_html}
-<div class="body">{body}</div>
+<div class="body">{leadp}{body}{maph}</div>
 {faq_html}
 {rel}
 </div></article>"""
@@ -336,6 +373,38 @@ def make_faq(title, text):
                 m = l; break
         if m: qs.append((q, re.sub(r"\s+", " ", m)))
     return qs
+
+
+LEADS = [
+    "다낭 밤문화를 제대로 즐기려면 사전 정보가 전부예요. 이 글에서 {t}의 시설·가격·동선을 한 번에 정리해 드릴게요.",
+    "처음 가는 곳이라 긴장되죠? {t}을(를) 방문 전에 알아두면 좋은 포인트만 콕 집어 정리했습니다.",
+    "업소選び는 결국 정보력 싸움이에요. {t}의 핵심 정보만 압축해서伝授합니다.",
+    "방문 동선부터 예산 세우기까지, {t} 이용에 필요한 걸 순서대로 정리했으니 참고하세요.",
+]
+
+def make_lead(title, cat):
+    import hashlib
+    h = int(hashlib.md5(title.encode()).hexdigest(), 16)
+    lead = LEADS[h % len(LEADS)]
+    return lead.format(t=H.escape(title))
+
+ADDR_RE = re.compile(r"([-]?\s*주소\s*[:：]?\s*)([^\r\n]{10,90})")
+
+def find_address(text):
+    m = ADDR_RE.search(text)
+    if m:
+        a = re.sub(r"\s+", " ", m.group(2)).strip()
+        a = re.sub(r"(구글맵|지도).*", "", a).strip()
+        return a
+    return None
+
+def map_html(addr):
+    from urllib.parse import quote_plus
+    q = quote_plus(addr)
+    return (f'<div class="mapbox"><iframe loading="lazy" '
+            f'src="https://maps.google.com/maps?q={q}&output=embed" '
+            f'style="width:100%;height:320px;border:0;border-radius:14px" '
+            f'referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>')
 
 def body_to_html(text):
     lines=text.split("\n"); out=[]; buf=[]
