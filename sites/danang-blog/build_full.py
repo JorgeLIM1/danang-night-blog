@@ -466,12 +466,12 @@ def build():
             "keywords": p.get('tags', ''),
             "datePublished": "2026-12-15",
             "author": {"@type": "Organization", "name": BRAND},
-            "image": f"https://danang-nightlifes.com/img/{cover}",
+            "image": f"https://www.danang-nightlifes.com/img/{cover}",
         }, {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": BRAND, "item": "https://danang-nightlifes.com/"},
+                {"@type": "ListItem", "position": 1, "name": BRAND, "item": "https://www.danang-nightlifes.com/"},
                 {"@type": "ListItem", "position": 2, "name": cat_of(p["board"]), "item": f"https://www.danang-nightlifes.com/cat/{slug(cat_of(p['board']))}/"},
                 {"@type": "ListItem", "position": 3, "name": p["title"]},
             ],
