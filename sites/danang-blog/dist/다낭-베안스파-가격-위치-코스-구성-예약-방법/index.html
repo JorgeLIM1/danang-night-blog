@@ -27,6 +27,7 @@ body{font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",-apple-sys
 .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-decoration:none;transition:border-color .15s,transform .15s}
 .card:hover{border-color:var(--gold);transform:translateY(-2px)}
 .card h2{font-size:1.04rem;line-height:1.45;letter-spacing:-.2px}
+.card .cd{color:var(--sub);font-size:.85rem;margin-top:6px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card .m{color:var(--sub);font-size:.82rem;margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .card .tag{border:1px solid var(--line);border-radius:7px;padding:1px 8px;font-size:.72rem;color:var(--sub)}
 .crumb{padding:16px 20px 0;font-size:.85rem;color:var(--sub);max-width:820px;margin:0 auto}
@@ -48,6 +49,15 @@ article.post .body p{margin:7px 0;word-break:keep-all}
 .kakao{background:#fee500;color:#191600}
 .tg{background:linear-gradient(135deg,#2aabee,#229ed9);color:#fff}
 
+.menu{background:var(--card);border:1px solid var(--gold);border-radius:12px;padding:14px 16px;margin:12px 0}
+.menu h3{color:var(--gold);font-size:.95rem;margin:0 0 8px}
+.menu table{width:100%;border-collapse:collapse;font-size:.92rem}
+.menu td{padding:6px 4px;border-bottom:1px dashed var(--line);vertical-align:top}
+.menu .ml{color:var(--text);font-weight:700;white-space:nowrap}
+.menu .mp{color:var(--gold);font-weight:800;text-align:right;white-space:nowrap}
+.menu .note td{color:var(--sub);font-size:.85rem;border-bottom:none}
+p.lead{background:linear-gradient(160deg,#241f38,var(--card));border-left:3px solid var(--gold);border-radius:10px;padding:12px 16px;margin:0 0 14px;font-size:.95rem;color:var(--text)}
+.mapbox{margin-top:18px}
 .summary{background:linear-gradient(160deg,#20263e,var(--card));border:1px solid var(--gold);border-radius:14px;padding:18px 20px;margin-top:16px}
 .summary h2{color:var(--gold);font-size:.98rem;margin:0 0 10px}
 .summary dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.9rem}
@@ -63,21 +73,22 @@ footer{color:var(--sub);text-align:center;padding:34px 20px;font-size:.78rem;bor
 <div class="topbar"><a class="brand" href="../">다낭나이트</a><nav class="nav"><a class="" href="../cat/가라오케/">가라오케</a><a class="" href="../cat/불건마-마사지/">불건마·마사지</a><a class="" href="../cat/에코걸/">에코걸</a><a class="" href="../cat/풀빌라-황제투어/">풀빌라·황제투어</a><a class="" href="../cat/밤문화-잡담/">밤문화 잡담</a><a class="" href="../cat/여행정보/">여행정보</a></nav></div>
 <nav class="crumb"><a href="./">← 목록</a> · <span style="color:var(--gold)">불건마·마사지</span></nav>
 <article class="post"><div class="wrap">
-<div class="hd"><h1>다낭 베안스파 가격·위치·코스 구성·예약 방법</h1><div class="meta">불건마·마사지 · 약 14분 분량</div></div>
-<img class="cover" src="img/massage.jpg" alt="다낭 베안스파 가격·위치·코스 구성·예약 방법 — 불건마·마사지">
-<div class="summary"><h2>⚡ 핵심 요약</h2><dl><dt>가격</dt><dd>A. 60분 - 140만동 / 50$ B. 90분 - 160만동 / 60$ 관리사 팁 - 20만동 / 10$</dd><dt>주소</dt><dd>29 Nguyễn Cao Luyện, An Hải, Đà Nẵng 550000 베트남</dd></dl></div>
-<div class="body"><p>다낭 베안스파는 이미 아시는 분들은 다 알고 계시는 미케비치 인근에 위치한 스파 입니다. 주변에 호텔과 다양한 상업 시설이 있어서 접근성이 좋으며, 관광 동선에서 크게 벗어나지 않는 위치에 자리하고 있어서 방문하시기가 비교적 편리한 편입니다.</p>
+<div class="hd"><h1>다낭 베안스파 가격·위치·코스 구성·예약 방법</h1><div class="meta">불건마·마사지 · 약 8분 분량</div></div>
+<img class="cover" src="../img/massage.jpg" alt="다낭 베안스파 가격·위치·코스 구성·예약 방법 — 불건마·마사지">
+<div class="summary"><h2>⚡ 핵심 요약</h2><dl><dt>가격</dt><dd>/ 50$</dd><dt>가격</dt><dd>/ 60$</dd><dt>가격</dt><dd>/ 10$</dd><dt>주소</dt><dd>29 Nguyễn Cao Luyện, An Hải, Đà Nẵng 550000 베트남</dd></dl></div>
+<div class="body"><p class="lead">다낭 밤문화를 제대로 즐기려면 사전 정보가 전부예요. 이 글에서 다낭 베안스파 가격·위치·코스 구성·예약 방법의 시설·가격·동선을 한 번에 정리해 드릴게요.</p><p>다낭 베안스파는 이미 아시는 분들은 다 알고 계시는 미케비치 인근에 위치한 스파 입니다. 주변에 호텔과 다양한 상업 시설이 있어서 접근성이 좋으며, 관광 동선에서 크게 벗어나지 않는 위치에 자리하고 있어서 방문하시기가 비교적 편리한 편입니다.</p>
 <h2>다낭 베안스파 소개 및 특징다낭 베안스파의 매장은 전반적으로 깔끔하고 정돈된 분위기를 유지하고 있습니다. 기본적인 바디 마사지 중심의 프로그램을 운영하고 있으며 약 12개의 관리 룸을 갖춘 중형 사이즈의 스파로 비교적 여유롭게 이용하실 수 있는 환경이 마련되어 있으며, 합리적인 가격대와 편안한 관리 환경을 찾는 여행객들이 참고해 볼수 있는 마사지 공간 입니다.</h2>
 <h2>다낭 베안스파 가격 이용 팁다낭 베안스파는 관리 시간 기준으로 요금이 구분되는 비교적 단순한 구조로 운영이 되고 있습니다. 추가 옵션 보다는 마사지 프로그램을 중심으로 구성이 되어 있어서 여행 일정에 맞추어 원하는 관리 시간을 선택하는 방식 입니다. 짧은 시간 가볍게 피로를 풀 수 있는 코스부터 비교적 여유롭게 관리를 받으실 수 있는 코스까지 준비가 되어 있어서 처음 방문을 하셔도 부담없이 이용하실 수 있습니다</h2>
 <h3>다낭 베안스파 가격다낭 베안스파는 발마사지 60분 코스와 전신 마사지 90분 코스로 이루어져 있으며, 가격은 업소 운영 상황에 따라서 일부 변동이 될수도 있습니다. 현지 마사지 업소 특성상 관리사 기본 팁이 별도로 안내가 되며, 방문시 선택적으로 지급하는 방식으로 되는 경우가 일반 적 입니다.</h3>
-<p>A. 60분 - 140만동 / 50$ B. 90분 - 160만동 / 60$ 관리사 팁 - 20만동 / 10$</p>
+<div class="menu"><h3>📋 코스 · 가격</h3><table><tr><td class="ml">A. 60분</td><td class="mp">140만동</td></tr><tr class="note"><td colspan="2">/ 50$</td></tr><tr><td class="ml">B. 90분</td><td class="mp">160만동</td></tr><tr class="note"><td colspan="2">/ 60$</td></tr><tr><td class="ml">관리사 팁</td><td class="mp">20만동</td></tr><tr class="note"><td colspan="2">/ 10$</td></tr></table></div>
 <h3>다낭 베안스파 이용 팁베안스파를 이용을 원하시는 경우에는 방문 시간대를 미리 고려하셔서 미리 예약하시는게 좋습니다. 여행객들이 많이 찾으시는 저녁이나 주말에는 인원이 몰리는 경우가 있어서 비교적 여유롭게 이용을 원하시면 오후 시간대나 이른 시간에 방문하시는 것을 추천 드립니다.</h3>
 <h2>다낭 베안스파 위치다낭 베안스파는 미케비치 인근에 위치하고 있어서 비교적 접근성이 좋은 곳에 자리를 잡고 있습니다. 비치와 가까운 지역에 있어서 미케 비치 주변 호텔이나 관광 지역에서 이동하기 편한 편이며, 여행 일정 중 잠시 들러 이용하기에도 무리가 없는 위치 입니다.</h2>
 <p>주소 : 29 Nguyễn Cao Luyện, An Hải, Đà Nẵng 550000 베트남</p>
 <h3>베안스파 예약 방법베안스파의 예약방법은 방문 전 간단한 문의를 통해서 예약이나 이용 가능 시간을 확인하셔서 이용하실 수 있습니다. 여행 일정에 맞추셔서 미리 시간을 확인해 두면 보다 편안하게 방문 할수 있으며, 현장 대기 시간도 줄이는 데에 도움이 됩니다.</h3>
-<p>해당 시설에 대한 하단에 카카오톡 또는 텔레그램을 통하여 문의를 하실 수 있으며 날짜와 시간, 이용 인원등 기본적인 정보를 전달하면 안내받으시기에 더욱 더 편리하십니다.</p></div>
+<p>해당 시설에 대한 하단에 카카오톡 또는 텔레그램을 통하여 문의를 하실 수 있으며 날짜와 시간, 이용 인원등 기본적인 정보를 전달하면 안내받으시기에 더욱 더 편리하십니다.</p>
+<p>다낭 베안스파 전립선 링감 마사지로 유명한 업소를 안내해 드리려고 합니다.이용방법과 위치 업소의 특징과 장점 그리고 팁 후기까지 참고하시어 바로 이용하실 수 있게 준비해 드릴 예정이며 시간적 여유가 조금만 있으시다면 가성비 좋은 마사지 이용해 보시길 바랍니다. 다낭 베안스파 소개다낭 베안스파 또는 베안 오르가닉 마사지라고도 불리며 호텔 건물을 리모델링해 오픈하여 현재까지 운영 중인 몇 안 되는 호텔식 마사지 임과 동시에 남성전용 마사지 업소 중 재방문이 많은 인기 업소로 다낭에서 유명합니다. 저의 경험상 여행객 재방문은 다낭에서 1등 2등을 다툴 만큼 가격대비 만족도가 좋다는 평이 많았습니다. 남성들이 좋아하는 즉 니즈를 파악 잘하는 하는 업소 이기도 하고 각 직원들마다 다양한 컨셉으로 재방문을 이끌어 내는 특이하면서도 만족도 높은 곳이기에 예전에 방문하셨던 분들이라도 새로운 직원에게 받으면 색다른 혜택과 경험도 누리실 수 있습니다. 다낭 베안스파 특징다낭 베안스파는 로비입구와 로비부터 넓고 쾌적하고 로비에는 이용전 또는 이용이 끝나고 휴식도 할 수 있게 소파 형식의 많은 마사지 베드가 로비에 배치되어 있습니다. 방의 개수는 10개 룸으로 구성되어 있으며 모든 방 이 프라이빗하게 잘 갖추어져 있어 서비스 이용에 부담 없이 이용하기 잘 갖추어져 있으며 방에는 마사지 베드와 침대 이렇게 구성된 방이 대부분이며 각 공간에는 샤워시설과 기본 편의용품까지 잘 갖추어져 있습니다. 보통의 전립선 업소들과 다르게 이곳은 직원들의 번호로 지명이 가능한 특이한 시스템을 갖추고 있습니다. 아무래도 다낭 베안스파는 오래 기간 운영했기 때문에 교민들이 상당히 많이 방문하는 곳으로 자리 잡았고 인기 직원들을 통한 재방문을 많이 하고 있고 여행객 으로써는 직원 번호를 알 수 없으나 상담을 통해 안내 가능합니다. 다낭 베안스파의 직원들은 남성전문 마사지답게 코스튬을 제공합니다.코스튬 은 지정 한다기보다는 직원들이 자신을 어필하기 위해 날마다 의상이 달라질 수 있지만 보통 다 만족할 수 있는 이색적인 옷으로 준비하고 있습니다. 위치와 운영시간주소:29 Nguyễn Cao Luyện, An Hải, Sơn Trà, Đà Nẵng 550000 베트남 영업시간:12:00pm~22:00pm (입장시간 기준) 추천방문시간:13:00PM~21:00PM 한인 타운의 팜반동 중심과 미케비치 해변 과의 중간 사이의 위치해 있으며 큰 대로변 바로 우회전만 하면 베안스파가 있고 이곳은 독채 건물로 운영되고 있기 때문에 주소만 참고하시어 방문하신다면 다른 업소들보다 쉽게 찾으실 수 있습니다. 실내시설 정보</p><div class="mapbox"><iframe loading="lazy" src="https://maps.google.com/maps?q=29+Nguy%E1%BB%85n+Cao+Luy%E1%BB%87n%2C+An+H%E1%BA%A3i%2C+%C4%90%C3%A0+N%E1%BA%B5ng+550000+%EB%B2%A0%ED%8A%B8%EB%82%A8%3C%2Fp%3E&output=embed" style="width:100%;height:320px;border:0;border-radius:14px" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div></div>
 <div class="faqbox"><details><summary>다낭 베안스파 가격·위치·코스 구성·예약 방법는 어떻게 예약하나요?</summary><p>다낭 베안스파 이용 팁베안스파를 이용을 원하시는 경우에는 방문 시간대를 미리 고려하셔서 미리 예약하시는게 좋습니다. 여행객들이 많이 찾으시는 저녁이나 주말에는 인원이 몰리는 경우가 있어서 비교적 여유롭게 이용을 원하시면 오후 시간대나 이른 시간에 방문하시는 것을 추천 드립니다.</p></details><details><summary>다낭 베안스파 가격·위치·코스 구성·예약 방법 가격은 어느 정도 인가요?</summary><p>다낭 베안스파 가격다낭 베안스파는 발마사지 60분 코스와 전신 마사지 90분 코스로 이루어져 있으며, 가격은 업소 운영 상황에 따라서 일부 변동이 될수도 있습니다. 현지 마사지 업소 특성상 관리사 기본 팁이 별도로 안내가 되며, 방문시 선택적으로 지급하는 방식으로 되는 경우가 일반 적 입니다.</p></details><details><summary>다낭 베안스파 가격·위치·코스 구성·예약 방법 위치는 어디인가요?</summary><p>다낭 베안스파는 이미 아시는 분들은 다 알고 계시는 미케비치 인근에 위치한 스파 입니다. 주변에 호텔과 다양한 상업 시설이 있어서 접근성이 좋으며, 관광 동선에서 크게 벗어나지 않는 위치에 자리하고 있어서 방문하시기가 비교적 편리한 편입니다.</p></details></div>
-<div class="relate"><h2>관련 글</h2><a class="card" href="다낭-애플스파-위치-및-시설-그리고-예약방법/" style="display:block;margin-top:8px"><h2>다낭 애플스파 위치 및 시설 그리고 예약방법</h2></a><a class="card" href="다낭-수-사우나-가격-및-코스-예약방법/" style="display:block;margin-top:8px"><h2>다낭 수 사우나 가격 및 코스 예약방법</h2></a><a class="card" href="다낭-요정스파-시설-및-시스템과-예약방법까지/" style="display:block;margin-top:8px"><h2>다낭 요정스파 시설 및 시스템과 예약방법까지</h2></a><a class="card" href="다낭-빨간그네-실제-후기-및-이용방법-팁/" style="display:block;margin-top:8px"><h2>다낭 빨간그네 실제 후기 및 이용방법 팁</h2></a></div>
+<div class="relate"><h2>관련 글</h2><a class="card" href="다낭-수-사우나-가격-및-코스-예약방법/" style="display:block;margin-top:8px"><h2>다낭 수 사우나 가격 및 코스 예약방법</h2></a><a class="card" href="다낭-요정스파-시설-및-시스템과-예약방법까지/" style="display:block;margin-top:8px"><h2>다낭 요정스파 시설 및 시스템과 예약방법까지</h2></a><a class="card" href="다낭-빨간그네-실제-후기-및-이용방법-팁/" style="display:block;margin-top:8px"><h2>다낭 빨간그네 실제 후기 및 이용방법 팁</h2></a><a class="card" href="다낭-돈키호테-시설-코스-위치-가격-예약방법-2026년-최신/" style="display:block;margin-top:8px"><h2>다낭 돈키호테 시설·코스·위치·가격·예약방법(2026년 최신)</h2></a></div>
 </div></article>
 <footer>© 2026 다낭나이트 · DANANG NIGHT<br>본 사이트는 여행 정보 제공 목적이며 가격은 상담을 통해 안내해 드립니다.</footer>
 <div class="reserve"><a class="kakao" href="#">카카오톡 상담</a><a class="tg" href="#">텔레그램 상담</a></div>

@@ -95,6 +95,11 @@ def slug(t):
     t = re.sub(r'[^\w가-힣]+','-',t.lower())
     return t.strip('-')
 
+
+def read_min(t):
+    m = max(1, min(12, round(len(re.sub(r"<[^>]+>", "", t)) / 350)))
+    return m
+
 # group by category
 CATS = ["가라오케","불건마·마사지","에코걸","풀빌라·황제투어","밤문화 잡담","여행정보"]
 bycat = {c:[] for c in CATS}
@@ -239,7 +244,7 @@ def make_faq(title, text):
 LEADS = [
     "다낭 밤문화를 제대로 즐기려면 사전 정보가 전부예요. 이 글에서 {t}의 시설·가격·동선을 한 번에 정리해 드릴게요.",
     "처음 가는 곳이라 긴장되죠? {t}을(를) 방문 전에 알아두면 좋은 포인트만 콕 집어 정리했습니다.",
-    "업소選び는 결국 정보력 싸움이에요. {t}의 핵심 정보만 압축해서伝授합니다.",
+    "업소 선택은 결국 정보력 싸움이에요. {t}의 핵심 정보만 압축해 전수합니다.",
     "방문 동선부터 예산 세우기까지, {t} 이용에 필요한 걸 순서대로 정리했으니 참고하세요.",
 ]
 
@@ -273,22 +278,34 @@ def map_html(addr):
 HEAD_WORDS = r"(?:소개|특징|장점|단점|총정리|꿀팁|요약|리스트)"
 
 def normalize_text(text):
-    """Normalise line endings and promote glued mid-sentence headings.
+    """Normalise line endings and recover structure from flattened blobs.
 
-    Two source shapes exist: (a) proper markdown with ##/### headings, and
-    (b) flattened blobs where a heading keyword is glued to the preceding
-    sentence (e.g. '…안내드리겠습니다. 다낭 돈키호테 소개다낭…'). We promote
-    those glued headings into real ## lines and leave everything else intact.
+    Some source posts arrived flattened (no newlines, headings glued to the
+    previous sentence, numbered lists run together). We:
+      1. promote glued heading keywords (소개/특징/…) to real ## lines
+      2. split numbered list items ("1. ", "2. " …) onto their own lines
+      3. split remaining long paragraphs at sentence boundaries
     """
     t = text.replace("\r\n", "\n").replace("\r", "\n")
     has_md = ("\n## " in t) or ("\n### " in t)
     if not has_md:
-        # Promote glued heading keywords: a heading word preceded by a non-space
-        # char (glued) and followed by more text (not end-of-line).
-        # Only promote when the heading keyword is followed by a known pattern
-        # that looks like a new section title (e.g. "소개다낭", "특징다낭")
+        # Promote glued heading keywords to ## lines
         t = re.sub(r"(?<=\S)([가-힣A-Za-z0-9 ]{1,12}" + HEAD_WORDS + r")(?=[가-힣])",
                    lambda m: "\n\n## " + m.group(1) + "\n\n", t)
+        # Split numbered list items onto their own lines
+        t = re.sub(r"(?<=\S)\s*(?=\d{1,2}\.\s)", "\n", t)
+    # Split any remaining very long single lines into sentence-sized paragraphs
+    parts = []
+    for ln in t.split("\n"):
+        if len(ln) > 300 and not ln.startswith("##") and not ln.startswith("###"):
+            sents = re.split(r"(?<=[.!?。])\s*", ln)
+            if len(sents) > 1:
+                for s in sents:
+                    if s.strip():
+                        parts.append(s.strip())
+                continue
+        parts.append(ln)
+    t = "\n".join(parts)
     # Collapse triple+ blank lines
     t = re.sub(r"\n{3,}", "\n\n", t)
     return t
@@ -361,7 +378,17 @@ def render_menu(lines):
     html += '</table></div>'
     return html
 
+
+def fix_text(t):
+    reps = [
+        ('업소 選び','업소 선택'),('選べ','선택'),('伝授합니다','전수합니다'),('伝授','전수'),
+        ('재대로','제대로'),('선새해','선사해'),('때문에는','때문에'),
+    ]
+    for k,v in reps: t = t.replace(k,v)
+    return t
+
 for p in POSTS:
+    p["text"] = fix_text(p["text"])
     p["slug"] = slug(p["title"])
     p["body"] = body_to_html(p["text"])
 
@@ -379,7 +406,7 @@ def build():
     for p in uniq:
         c = cat_of(p["board"])
         desc = H.escape(re.sub(r'<[^>]+>','',p['body'])[:120].strip())
-        cards += f"""<a class="card" href="{p['slug']}/"><h2>{H.escape(p['title'])}</h2><p class="cd">{desc}…</p><div class="m"><span class="tag">{c}</span><span>{len(p['text'])//100}분 분량</span></div></a>"""
+        cards += f"""<a class="card" href="{p['slug']}/"><h2>{H.escape(p['title'])}</h2><p class="cd">{desc}…</p><div class="m"><span class="tag">{c}</span><span>{read_min(p['text'])}분 분량</span></div></a>"""
     hero = f"""<div class="hero"><span class="badge">{BRAND_EN}</span><h1>다낭 밤문화 · 유흥 종합 가이드</h1><p>다낭 가라오케 추천 · 가격 비교 · 에코걸 · 불건마 마사지 · 풀빌라까지 — 한인 여행자를 위해 67개 글을 한 곳에서 정리했습니다.</p></div>
 <div class="search"><input id="q" placeholder="제목 검색…" oninput="flt(this.value)"></div>
 <div class="wrap"><div class="posts" id="list">{cards}</div></div>
@@ -393,7 +420,7 @@ def build():
         cards=""
         for p in lst:
             desc = H.escape(re.sub(r'<[^>]+>','',p['body'])[:120].strip())
-            cards += f"""<a class="card" href="../{p['slug']}/"><h2>{H.escape(p['title'])}</h2><p class="cd">{desc}…</p><div class="m"><span>{len(p['text'])//100}분 분량</span></div></a>"""
+            cards += f"""<a class="card" href="../{p['slug']}/"><h2>{H.escape(p['title'])}</h2><p class="cd">{desc}…</p><div class="m"><span>{read_min(p['text'])}분 분량</span></div></a>"""
         cover = COVERS.get(c,"hero.jpg")
         hero = f"""<div class="hero"><span class="badge">{c}</span><h1>{c} 글 모음</h1><p>총 {len(lst)}개의 글을 확인하세요.</p></div>
 <div class="wrap"><img class="cover" style="max-height:220px;border-radius:14px" src="../../img/{cover}" alt="{c}"><div class="posts">{cards}</div></div>"""
@@ -456,7 +483,7 @@ def build():
         leadp = f'<p class="lead">{make_lead(p["title"], cat_of(p["board"]))}</p>'
         inner=f"""<nav class="crumb"><a href="./">← 목록</a> · <span style="color:var(--gold)">{cat_of(p['board'])}</span></nav>
 <article class="post"><div class="wrap">
-<div class="hd"><h1>{H.escape(p['title'])}</h1><div class="meta">{cat_of(p['board'])} · 약 {len(p['text'])//100}분 분량</div></div>
+<div class="hd"><h1>{H.escape(p['title'])}</h1><div class="meta">{cat_of(p['board'])} · 약 {read_min(p['text'])}분 분량</div></div>
 <img class="cover" src="../img/{cover}" alt="{alt_txt}">
 {summary_html}
 <div class="body">{leadp}{body}{maph}</div>
@@ -520,7 +547,7 @@ def make_faq(title, text):
 LEADS = [
     "다낭 밤문화를 제대로 즐기려면 사전 정보가 전부예요. 이 글에서 {t}의 시설·가격·동선을 한 번에 정리해 드릴게요.",
     "처음 가는 곳이라 긴장되죠? {t}을(를) 방문 전에 알아두면 좋은 포인트만 콕 집어 정리했습니다.",
-    "업소選び는 결국 정보력 싸움이에요. {t}의 핵심 정보만 압축해서伝授합니다.",
+    "업소 선택은 결국 정보력 싸움이에요. {t}의 핵심 정보만 압축해 전수합니다.",
     "방문 동선부터 예산 세우기까지, {t} 이용에 필요한 걸 순서대로 정리했으니 참고하세요.",
 ]
 
@@ -554,22 +581,34 @@ def map_html(addr):
 HEAD_WORDS = r"(?:소개|특징|장점|단점|총정리|꿀팁|요약|리스트)"
 
 def normalize_text(text):
-    """Normalise line endings and promote glued mid-sentence headings.
+    """Normalise line endings and recover structure from flattened blobs.
 
-    Two source shapes exist: (a) proper markdown with ##/### headings, and
-    (b) flattened blobs where a heading keyword is glued to the preceding
-    sentence (e.g. '…안내드리겠습니다. 다낭 돈키호테 소개다낭…'). We promote
-    those glued headings into real ## lines and leave everything else intact.
+    Some source posts arrived flattened (no newlines, headings glued to the
+    previous sentence, numbered lists run together). We:
+      1. promote glued heading keywords (소개/특징/…) to real ## lines
+      2. split numbered list items ("1. ", "2. " …) onto their own lines
+      3. split remaining long paragraphs at sentence boundaries
     """
     t = text.replace("\r\n", "\n").replace("\r", "\n")
     has_md = ("\n## " in t) or ("\n### " in t)
     if not has_md:
-        # Promote glued heading keywords: a heading word preceded by a non-space
-        # char (glued) and followed by more text (not end-of-line).
-        # Only promote when the heading keyword is followed by a known pattern
-        # that looks like a new section title (e.g. "소개다낭", "특징다낭")
+        # Promote glued heading keywords to ## lines
         t = re.sub(r"(?<=\S)([가-힣A-Za-z0-9 ]{1,12}" + HEAD_WORDS + r")(?=[가-힣])",
                    lambda m: "\n\n## " + m.group(1) + "\n\n", t)
+        # Split numbered list items onto their own lines
+        t = re.sub(r"(?<=\S)\s*(?=\d{1,2}\.\s)", "\n", t)
+    # Split any remaining very long single lines into sentence-sized paragraphs
+    parts = []
+    for ln in t.split("\n"):
+        if len(ln) > 300 and not ln.startswith("##") and not ln.startswith("###"):
+            sents = re.split(r"(?<=[.!?。])\s*", ln)
+            if len(sents) > 1:
+                for s in sents:
+                    if s.strip():
+                        parts.append(s.strip())
+                continue
+        parts.append(ln)
+    t = "\n".join(parts)
     # Collapse triple+ blank lines
     t = re.sub(r"\n{3,}", "\n\n", t)
     return t
