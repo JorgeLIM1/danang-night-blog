@@ -74,6 +74,7 @@ body{font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",-apple-sys
 .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-decoration:none;transition:border-color .15s,transform .15s}
 .card:hover{border-color:var(--gold);transform:translateY(-2px)}
 .card h2{font-size:1.04rem;line-height:1.45;letter-spacing:-.2px}
+.card .cd{color:var(--sub);font-size:.85rem;margin-top:6px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card .m{color:var(--sub);font-size:.82rem;margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .card .tag{border:1px solid var(--line);border-radius:7px;padding:1px 8px;font-size:.72rem;color:var(--sub)}
 .crumb{padding:16px 20px 0;font-size:.85rem;color:var(--sub);max-width:820px;margin:0 auto}
@@ -238,8 +239,9 @@ def build():
     cards=""
     for p in uniq:
         c = cat_of(p["board"])
-        cards += f"""<a class="card" href="{p['slug']}/"><h2>{H.escape(p['title'])}</h2><div class="m"><span class="tag">{c}</span><span>{len(p['text'])//100}분 분량</span></div></a>"""
-    hero = f"""<div class="hero"><span class="badge">{BRAND_EN}</span><h1>다낭 밤문화 · 유흥 종합 가이드</h1><p>가라오케 · 에코걸 · 마사지 · 풀빌라까지 — 두 전문 커뮤니티의 데이터를 모았습니다.</p></div>
+        desc = H.escape(re.sub(r'<[^>]+>','',p['body'])[:120].strip())
+        cards += f"""<a class="card" href="{p['slug']}/"><h2>{H.escape(p['title'])}</h2><p class="cd">{desc}…</p><div class="m"><span class="tag">{c}</span><span>{len(p['text'])//100}분 분량</span></div></a>"""
+    hero = f"""<div class="hero"><span class="badge">{BRAND_EN}</span><h1>다낭 밤문화 · 유흥 종합 가이드</h1><p>다낭 가라오케 추천 · 가격 비교 · 에코걸 · 불건마 마사지 · 풀빌라까지 — 한인 여행자를 위해 67개 글을 한 곳에서 정리했습니다.</p></div>
 <div class="search"><input id="q" placeholder="제목 검색…" oninput="flt(this.value)"></div>
 <div class="wrap"><div class="posts" id="list">{cards}</div></div>
 <script>function flt(v){{v=v.toLowerCase();document.querySelectorAll('#list .card').forEach(c=>{{c.style.display=c.textContent.toLowerCase().includes(v)?'':'none'}})}}</script>"""
@@ -251,7 +253,8 @@ def build():
         if not lst: continue
         cards=""
         for p in lst:
-            cards += f"""<a class="card" href="../{p['slug']}/"><h2>{H.escape(p['title'])}</h2><div class="m"><span>{len(p['text'])//100}분 분량</span></div></a>"""
+            desc = H.escape(re.sub(r'<[^>]+>','',p['body'])[:120].strip())
+            cards += f"""<a class="card" href="../{p['slug']}/"><h2>{H.escape(p['title'])}</h2><p class="cd">{desc}…</p><div class="m"><span>{len(p['text'])//100}분 분량</span></div></a>"""
         cover = COVERS.get(c,"hero.jpg")
         hero = f"""<div class="hero"><span class="badge">{c}</span><h1>{c} 글 모음</h1><p>총 {len(lst)}개의 글을 확인하세요.</p></div>
 <div class="wrap"><img class="cover" style="max-height:220px;border-radius:14px" src="../../img/{cover}" alt="{c}"><div class="posts">{cards}</div></div>"""
