@@ -24,7 +24,7 @@ def cat_of(board):
 seen = {}
 order = []
 for p in POSTS:
-    t = p["title"]
+    t = p["title"].replace('떄', '때')
     norm = re.sub(r'[\s\(\)\[\]·]','',t)
     norm = re.sub(r'(2026년?)?(최신|최신판)?','',norm)
     norm = re.sub(r'(가격|시스템|예약|위치|후기|가이드|총정리|이용방법|초이스|실물|프로필|스파|마사지|가라오케)','',norm)
@@ -54,9 +54,10 @@ BUSINESS_NAMES = [
 
 def _norm_key(title):
     n = re.sub(r'[\s\(\)\[\]·]', '', title)
+    n = n.replace('떄', '때')
     # Try to match a known business name at the start
     for biz in BUSINESS_NAMES:
-        if n.startswith(biz):
+        if n.replace('떄','때').startswith(biz):
             return biz
     # Fallback: strip trailing keywords
     n = re.sub(r'(2026년?)?(최신|최신판)?', '', n)
@@ -174,25 +175,29 @@ footer{color:var(--sub);text-align:center;padding:34px 20px;font-size:.78rem;bor
 
 COVERS = {"가라오케":"karaoke.jpg","불건마·마사지":"massage.jpg","에코걸":"ecogirl.jpg","풀빌라·황제투어":"villa.jpg","밤문화 잡담":"bar.jpg","여행정보":"hero.jpg"}
 
-def shell(title, desc, inner, active="", root="./", url="", schema=""):
+def shell(title, desc, inner, active="", root="./", url="", schema="", keywords=""):
     nav = ""
     for c in CATS:
         cls = "on" if c==active else ""
         nav += f'<a class="{cls}" href="{root}cat/{slug(c)}/">{c}</a>'
     head_meta = ""
     if url:
+        img = url + "img/hero.jpg"
         head_meta = (
             f'<link rel="canonical" href="{url}">'
+            f'<meta name="keywords" content="{keywords}">'
             f'<meta property="og:type" content="article">'
             f'<meta property="og:title" content="{H.escape(title)}">'
             f'<meta property="og:description" content="{H.escape(desc)}">'
             f'<meta property="og:url" content="{url}">'
-            f'<meta property="og:image" content="{url}img/hero.jpg">'
+            f'<meta property="og:image" content="{img}">'
             f'<meta name="twitter:card" content="summary_large_image">'
+            f'<meta name="twitter:title" content="{H.escape(title)}">'
+            f'<meta name="twitter:image" content="{img}">'
         )
     return f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{H.escape(title)}</title>
+<title>{H.escape(title[:55])} | {BRAND}</title>
 <meta name="description" content="{H.escape(desc)}">
 {head_meta}
 {schema}
@@ -431,9 +436,11 @@ def build():
     for p in uniq:
         cover = COVERS.get(cat_of(p["board"]),"hero.jpg")
         body = p["body"]
-        base = f"https://jorgelim1.github.io/danang-night-blog/{p['slug']}/"
+        base = f"https://danang-nightlifes.com/{p['slug']}/"
         firstp = re.sub(r"<[^>]+>", "", p["body"])[:150].strip()
-        desc = H.escape(firstp[:140])
+        desc_raw = p.get('desc') or firstp[:140]
+        desc = H.escape(desc_raw)
+        keywords = H.escape(p.get('tags', ''))
         alt_txt = f"{p['title']} — {cat_of(p['board'])}"
         ld_graph = [{
             "@context": "https://schema.org",
@@ -441,15 +448,16 @@ def build():
             "headline": p["title"],
             "description": firstp[:150],
             "inLanguage": "ko",
+            "keywords": p.get('tags', ''),
             "datePublished": "2026-12-15",
             "author": {"@type": "Organization", "name": BRAND},
-            "image": f"https://jorgelim1.github.io/danang-night-blog/img/{cover}",
+            "image": f"https://danang-nightlifes.com/img/{cover}",
         }, {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": BRAND, "item": "https://jorgelim1.github.io/danang-night-blog/"},
-                {"@type": "ListItem", "position": 2, "name": cat_of(p["board"]), "item": f"https://jorgelim1.github.io/danang-night-blog/cat/{slug(cat_of(p['board']))}/"},
+                {"@type": "ListItem", "position": 1, "name": BRAND, "item": "https://danang-nightlifes.com/"},
+                {"@type": "ListItem", "position": 2, "name": cat_of(p["board"]), "item": f"https://danang-nightlifes.com/cat/{slug(cat_of(p['board']))}/"},
                 {"@type": "ListItem", "position": 3, "name": p["title"]},
             ],
         }]
@@ -491,10 +499,10 @@ def build():
 {rel}
 </div></article>"""
         os.makedirs(os.path.join(DIST,p["slug"]), exist_ok=True)
-        open(os.path.join(DIST,p["slug"],"index.html"),"w",encoding="utf-8").write(shell(p["title"], desc, inner, root="../", url=base, schema=schema))
+        open(os.path.join(DIST,p["slug"],"index.html"),"w",encoding="utf-8").write(shell(p["title"], desc, inner, root="../", url=base, schema=schema, keywords=keywords))
 
     # sitemap.xml
-    BASE = "https://jorgelim1.github.io/danang-night-blog"
+    BASE = "https://danang-nightlifes.com"
     urls = [f"{BASE}/"]
     for c in CATS:
         if bycat.get(c): urls.append(f"{BASE}/cat/{slug(c)}/")
