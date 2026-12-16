@@ -225,3 +225,17 @@
     danang-nightlifes.com/* → https://www.danang-nightlifes.com/$1 (301)
   - GitHub Pages Settings에서 Custom domain을 www.danang-nightlifes.com으로 설정
     (현재 GitHub Pages는 jorgelim1.github.io로 서빙 중이고, 커스텀 도메인은 기존 PHP 사이트가 사용 중)
+
+## 2026-12-16: 게시물 출력 및 이미지 전수 점검 (이어서 작업)
+### 발견 및 수정한 문제 2건
+1. **메인 헤더 게시물 수 하드코딩 오류**: build_full.py의 hero 문구에 "67개 글" 고정 문자열 → `{len(uniq)}개 글`로 동적 수정 (실제 45개)
+2. **CI Checkout 실패 원인 재발**: eed310b에서 지웠던 서브모듈 gitlink(sites/danang-karaoke-rank, sites/danang24-hub)가 이후 `git add -A`로 재추적되어 `fatal: No url found for submodule path in .gitmodules` 발생 → `git rm --cached` + .gitignore에 등록해 영구 차단
+
+### 전수 점검 결과 (라이브, 45개 전체)
+- 페이지 HTTP 200: **45/45**
+- 이미지 (로컬 파일 존재 + 라이브 HTTP): **깨짐 0건**
+- 브라우저 실렌더링 검증: 준코 게시물(제목 SEO 형식 정상, 본문 3,132자, naturalWidth 기준 깨짐 0), 메인(카드 45개, 헤더 45개 글로 정상 표시)
+- Actions 배포 성공 확인 (커밋 69184e8 completed success)
+
+### 참고: 2,000자 미만 게시물 6건 (선택 작업 후보)
+- VIP 마사지 7가지 비밀(1,848자), 맥심스파(1,967자), 밤의 미스터리 가라오케(1,984자), 밤의 유혹 가라오케(1,681자), 벤츠 가라오케(1,866자), 황제투어 에코걸(1,960자)
