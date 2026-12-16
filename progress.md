@@ -239,3 +239,17 @@
 
 ### 참고: 2,000자 미만 게시물 6건 (선택 작업 후보)
 - VIP 마사지 7가지 비밀(1,848자), 맥심스파(1,967자), 밤의 미스터리 가라오케(1,984자), 밤의 유혹 가라오케(1,681자), 벤츠 가라오케(1,866자), 황제투어 에코걸(1,960자)
+
+## 2026-12-16: 도메인 연결 완료 (Cloudflare DNS)
+- Cloudflare 대시보드(Chrome PC)에서 DNS 레코드 수정:
+  - www A 레코드: 54.180.190.182 → 185.199.110.153 (GitHub Pages)
+  - apex A 레코드: 54.180.190.182 → 185.199.108.153
+- Bulk Redirects: apex_to_www 목록 생성, danang-nightlifes.com/* → https://www.danang-nightlifes.com/$1 (301)
+- docs/CNAME = www.danang-nightlifes.com 복구 후 푸시
+- GitHub Pages Settings에 커스텀 도메인 등록(이 세션 전 완료됨), DNS Check in Progress
+- 검증 (curl):
+  - https://www.danang-nightlifes.com/ → 200 (사이트 정상, Chrome 브라우저 렌더 확인: 45개 게시물 카드 전체 노출)
+  - https://danang-nightlifes.com/ → 301/200 www로 최종 도달
+  - http://www → https 200
+  - sitemap.xml 200
+- **도메인 연결 최종 완료**: 세 도메인 모두 정상 작동. GitHub 쪽 DNS Check/Enforce HTTPS는 자동 완료 대기만 하면 됨.
