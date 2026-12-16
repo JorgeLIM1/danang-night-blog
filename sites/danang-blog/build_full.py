@@ -412,7 +412,7 @@ def build():
         c = cat_of(p["board"])
         desc = H.escape(re.sub(r'<[^>]+>','',p['body'])[:120].strip())
         cards += f"""<a class="card" href="{p['slug']}/"><h2>{H.escape(p['title'])}</h2><p class="cd">{desc}…</p><div class="m"><span class="tag">{c}</span><span>{read_min(p['text'])}분 분량</span></div></a>"""
-    hero = f"""<div class="hero"><span class="badge">{BRAND_EN}</span><h1>다낭 밤문화 · 유흥 종합 가이드</h1><p>다낭 가라오케 추천 · 가격 비교 · 에코걸 · 불건마 마사지 · 풀빌라까지 — 한인 여행자를 위해 67개 글을 한 곳에서 정리했습니다.</p></div>
+    hero = f"""<div class="hero"><span class="badge">{BRAND_EN}</span><h1>다낭 밤문화 · 유흥 종합 가이드</h1><p>다낭 가라오케 추천 · 가격 비교 · 에코걸 · 불건마 마사지 · 풀빌라까지 — 한인 여행자를 위해 {len(uniq)}개 글을 한 곳에서 정리했습니다.</p></div>
 <div class="search"><input id="q" placeholder="제목 검색…" oninput="flt(this.value)"></div>
 <div class="wrap"><div class="posts" id="list">{cards}</div></div>
 <script>function flt(v){{v=v.toLowerCase();document.querySelectorAll('#list .card').forEach(c=>{{c.style.display=c.textContent.toLowerCase().includes(v)?'':'none'}})}}</script>"""
