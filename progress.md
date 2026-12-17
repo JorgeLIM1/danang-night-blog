@@ -253,3 +253,18 @@
   - http://www → https 200
   - sitemap.xml 200
 - **도메인 연결 최종 완료**: 세 도메인 모두 정상 작동. GitHub 쪽 DNS Check/Enforce HTTPS는 자동 완료 대기만 하면 됨.
+
+## 2026-12-17: 다낭 맥심스파 예약 랜딩페이지 신규 제작 (별도 리포지토리)
+- 요청: 맥심스파 예약 전용 홈페이지 제작, 구글 검색 정보 수집, 1등 노린 SEO, 깃허브 배포, 예약은 카카오톡/텔레그램
+- PC Chrome로 구글 검색 (다낭 맥심스파 주소/가격/후기) → 정보 수집:
+  - 주소: Lô 54 Trần Bạch Đằng, Bắc Mỹ Phú, Đà Nẵng (미케비치 여행자 거리 뒤편)
+  - 영업: 매일 11:00~24:00 연중무휴, 라스트오더 23:00
+  - 가격: 프리미엄 코스(아로마+전립선+링감+HJ) 60분 120만동 / 90분 130만동, 팁 포함, 올바디터치 +30만동
+  - 특징: 남성전용, 1인 1실 12룸, 개별 샤워실, 한국어 소통, 예약제
+  - Google 리뷰 4.2★ 57건, 전화 0375 048 199
+- 결과물: GitHub 리포지토리 `JorgeLIM1/maxim-spa-danang` 신규 생성 + Pages(/docs) 활성화
+  - 단일 랜딩페이지: 다크 골드 테마, 가격표, 이용순서, 업소정보+구글맵 iframe, 후기요약, FAQ 6개(details), 추천 대상
+  - SEO: title "다낭 맥심스파 추천 | 가격·코스·예약 방법 총정리 2026", description, keywords, canonical, OG/Twitter, JSON-LD 2종(DaySpa + FAQPage), robots.txt, sitemap.xml
+  - 예약: 카카오톡(qr.kakao.com/talk/5SsC...) + 텔레그램(t.me/vnhyena69) 버튼 히어로/가격표/하단 3곳 배치
+- 검증: https://jorgelim1.github.io/maxim-spa-danang/ → 200, 이미지 200, 브라우저 렌더 전체 확인 (가격표·FAQ·예약버튼 정상)
+- 1등 전략: 경쟁사이트(다놀자·taegook·pungryu 등)보다 가격표 구조화 + FAQ 스키마 + 실제 리뷰 종합으로 차별화
